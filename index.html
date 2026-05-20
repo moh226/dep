@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapport de Mission – Afrik Lonnya</title>
+<style>
+/* ===== RESET & BASE ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --green-dark: #1B5E20;
+  --green-mid: #2E7D32;
+  --green-light: #4CAF50;
+  --green-pale: #E8F5E9;
+  --green-border: #A5D6A7;
+  --orange: #E65100;
+  --blue-pale: #E3F2FD;
+  --yellow-pale: #FFF8E1;
+  --red-pale: #FCE4EC;
+  --white: #ffffff;
+  --gray: #f5f5f5;
+  --text: #1a1a1a;
+  --muted: #888;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: #f0f2f0;
+  min-height: 100vh;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: var(--green-dark);
+  color: white;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.topbar-logo { font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.topbar-sub  { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.topbar-actions { display: flex; gap: 10px; }
+.btn {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-white  { background: white; color: var(--green-dark); }
+.btn-white:hover { background: var(--green-pale); }
+.btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.6); }
+.btn-outline:hover { background: rgba(255,255,255,0.15); }
+.btn-orange { background: #FF6F00; color: white; }
+.btn-orange:hover { background: #E65100; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar-wrap {
+  background: var(--green-mid);
+  padding: 0 30px;
+}
+.progress-steps {
+  display: flex;
+  gap: 0;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.step-tab {
+  flex: 1;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.step-tab:hover { color: white; }
+.step-tab.active { color: white; border-bottom-color: #A5D6A7; font-weight: 700; }
+.step-tab.done { color: #81C784; }
+
+/* ===== LAYOUT ===== */
+.container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px 60px;
+}
+
+/* ===== SECTION CARDS ===== */
+.section-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+  margin-bottom: 28px;
+  overflow: hidden;
+  display: none;
+}
+.section-card.active { display: block; }
+
+.card-header {
+  background: var(--green-dark);
+  color: white;
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-header .icon { font-size: 20px; }
+.card-header h2 { font-size: 15px; font-weight: 700; }
+.card-header .sub { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.card-body { padding: 22px; }
+
+/* ===== FORM ELEMENTS ===== */
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+input[type="text"], input[type="date"], input[type="email"],
+input[type="number"], select, textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #ddd;
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--green-light);
+  box-shadow: 0 0 0 3px rgba(76,175,80,0.12);
+}
+textarea { resize: vertical; min-height: 80px; }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231B5E20' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+/* ===== DYNAMIC TABLE ===== */
+.dynamic-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+.dynamic-table th {
+  background: var(--green-dark);
+  color: white;
+  padding: 9px 10px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+}
+.dynamic-table th.center, .dynamic-table td.center { text-align: center; }
+.dynamic-table th.right, .dynamic-table td.right { text-align: right; }
+.dynamic-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+  vertical-align: middle;
+}
+.dynamic-table tr:nth-child(even) td { background: var(--green-pale); }
+.dynamic-table tr:nth-child(odd) td { background: white; }
+.dynamic-table input, .dynamic-table select, .dynamic-table textarea {
+  border: 1px solid #ddd;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  width: 100%;
+}
+.dynamic-table textarea { min-height: 50px; resize: vertical; }
+.btn-del {
+  background: #FFEBEE;
+  color: #C62828;
+  border: 1px solid #FFCDD2;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.btn-del:hover { background: #FFCDD2; }
+.btn-add-row {
+  background: var(--green-pale);
+  color: var(--green-dark);
+  border: 1px dashed var(--green-border);
+  padding: 8px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  width: 100%;
+  transition: background 0.2s;
+}
+.btn-add-row:hover { background: #C8E6C9; }
+
+/* ===== STATUS SELECT COLORS ===== */
+.status-atteint { color: #1B5E20; font-weight: 700; }
+.status-partiel { color: #E65100; font-weight: 700; }
+.status-non     { color: #B71C1C; font-weight: 700; }
+.status-resolu  { color: #1B5E20; font-weight: 700; }
+.status-encours { color: #E65100; font-weight: 700; }
+
+/* ===== SECTION DIVIDER ===== */
+.section-divider {
+  border: none;
+  border-top: 2px solid var(--green-pale);
+  margin: 20px 0;
+}
+
+.subsection-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-mid);
+  background: var(--green-pale);
+  padding: 7px 12px;
+  border-left: 4px solid var(--green-light);
+  border-radius: 0 4px 4px 0;
+  margin: 16px 0 12px;
+}
+
+/* ===== NAVIGATION BUTTONS ===== */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  padding: 16px 22px;
+  background: var(--gray);
+  border-top: 1px solid #e0e0e0;
+}
+.btn-nav-prev {
+  background: white;
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-border);
+  padding: 10px 22px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-nav-next {
+  background: var(--green-dark);
+  color: white;
+  border: none;
+  padding: 10px 26px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-nav-prev:hover { background: var(--green-pale); }
+.btn-nav-next:hover { background: var(--green-mid); }
+
+.step-indicator {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--green-dark);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 999;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ===== SUMMARY / PRINT PREVIEW ===== */
+#section-preview { display: none; }
+#section-preview.active { display: block; }
+
+.preview-wrap {
+  background: white;
+  padding: 40px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.preview-cover {
+  text-align: center;
+  padding: 40px 0 30px;
+  border-bottom: 3px solid var(--green-dark);
+  margin-bottom: 30px;
+}
+.preview-cover .pc-company { font-size: 28px; font-weight: 700; color: var(--green-dark); letter-spacing: 2px; }
+.preview-cover .pc-tagline { font-size: 12px; color: var(--green-light); font-style: italic; margin: 4px 0 20px; }
+.preview-cover .pc-title { font-size: 22px; font-weight: 700; background: var(--green-dark); color: white; padding: 12px 30px; display: inline-block; border-radius: 4px; margin: 10px 0; }
+.preview-cover .pc-project { font-size: 16px; font-weight: 700; color: var(--green-dark); margin: 14px 0 20px; }
+
+.preview-table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12px; }
+.preview-table th { background: var(--green-dark); color: white; padding: 7px 10px; text-align: left; }
+.preview-table td { padding: 6px 10px; border: 1px solid #C8E6C9; }
+.preview-table tr:nth-child(even) td { background: var(--green-pale); }
+.preview-table .lbl { background: var(--green-pale); font-weight: 700; color: var(--green-dark); width: 35%; }
+
+.preview-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--green-dark);
+  color: white;
+  padding: 9px 14px;
+  margin: 24px 0 12px;
+  border-radius: 3px;
+}
+.preview-sub { font-size: 12px; font-weight: 700; color: var(--green-mid); background: var(--green-pale); padding: 6px 12px; border-left: 4px solid var(--green-light); margin: 14px 0 8px; }
+
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+.sig-box { border: 1px solid #ccc; border-radius: 4px; padding: 14px; }
+.sig-box .sig-title { font-weight: 700; color: var(--green-dark); margin-bottom: 10px; font-size: 12px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+.sig-box p { font-size: 12px; color: #333; line-height: 2; }
+.sig-line { border-top: 1px solid #999; margin-top: 20px; padding-top: 4px; font-size: 10px; color: #999; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 700px) {
+  .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  .sig-grid { grid-template-columns: 1fr; }
+  .progress-steps { overflow-x: auto; }
+  .topbar { padding: 0 12px; }
+  .container { padding: 0 10px 60px; }
+}
+
+/* ===== PRINT ===== */
+@media print {
+  .topbar, .progress-bar-wrap, .nav-buttons, .btn, .btn-add-row, .btn-del,
+  #section-nav, .step-tab { display: none !important; }
+  body { background: white; }
+  .section-card { display: none !important; box-shadow: none; }
+  #section-preview { display: block !important; }
+  .preview-wrap { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">🐟 AFRIK LONNYA</div>
+    <div class="topbar-sub">Rapport de Mission – Formulaire en ligne</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline" onclick="saveData()">💾 Sauvegarder</button>
+    <button class="btn btn-outline" onclick="loadData()">📂 Charger</button>
+    <button class="btn btn-white" onclick="showPreview()">👁️ Aperçu</button>
+    <button class="btn btn-orange" onclick="printReport()">🖨️ Exporter PDF</button>
+  </div>
+</div>
+
+<!-- PROGRESS STEPS -->
+<div class="progress-bar-wrap" id="section-nav">
+  <div class="progress-steps">
+    <div class="step-tab active" onclick="goToStep(0)">1. Infos Générales</div>
+    <div class="step-tab" onclick="goToStep(1)">2. Équipe</div>
+    <div class="step-tab" onclick="goToStep(2)">3. Objectifs</div>
+    <div class="step-tab" onclick="goToStep(3)">4. Activités</div>
+    <div class="step-tab" onclick="goToStep(4)">5. Résultats</div>
+    <div class="step-tab" onclick="goToStep(5)">6. Difficultés</div>
+    <div class="step-tab" onclick="goToStep(6)">7. Recommandations</div>
+    <div class="step-tab" onclick="goToStep(7)">8. Budget</div>
+    <div class="step-tab" onclick="goToStep(8)">9. Pièces Jointes</div>
+    <div class="step-tab" onclick="goToStep(9)">10. Signatures</div>
+    <div class="step-tab" onclick="showPreview()">👁️ Aperçu</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- =================== SECTION 1 : INFOS GÉNÉRALES =================== -->
+<div class="section-card active" id="step-0">
+  <div class="card-header">
+    <div class="icon">📋</div>
+    <div>
+      <h2>1. Informations Générales sur la Mission</h2>
+      <div class="sub">Identification complète de la mission</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="form-grid-2">
+      <div class="form-group full">
+        <label>Intitulé de la Mission *</label>
+        <input type="text" id="mission_title" placeholder="Ex : Installation système IoT de surveillance qualité eau – Centre Piscicole Bagré">
+      </div>
+      <div class="form-group">
+        <label>Référence du Rapport</label>
+        <input type="text" id="ref_rapport" placeholder="Ex : AL-RM-2026-001">
+      </div>
+      <div class="form-group">
+        <label>Type de Mission</label>
+        <select id="mission_type">
+          <option value="">— Sélectionner —</option>
+          <option>Installation / Déploiement</option>
+          <option>Formation</option>
+          <option>Supervision / Suivi</option>
+          <option>Audit / Évaluation</option>
+          <option>Prospection / Commercial</option>
+          <option>Maintenance / SAV</option>
+          <option>Étude / Diagnostic</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Projet / Programme concerné</label>
+        <input type="text" id="projet" placeholder="Ex : Projet Pisciculture Agropol Bagré">
+      </div>
+      <div class="form-group">
+        <label>Commanditaire / Client</label>
+        <input type="text" id="client" placeholder="Ex : Centre Piscicole Agropol de Bagré">
+      </div>
+      <div class="form-group full">
+        <label>Site / Lieu d'intervention</label>
+        <input type="text" id="lieu" placeholder="Ex : Bagré, Province du Boulgou, Région du Centre-Est, Burkina Faso">
+      </div>
+      <div class="form-group">
+        <label>Date de Début</label>
+        <input type="date" id="date_debut">
+      </div>
+      <div class="form-group">
+        <label>Date de Fin</label>
+        <input type="date" id="date_fin">
+      </div>
+      <div class="form-group">
+        <label>Durée Totale</label>
+        <input type="text" id="duree" placeholder="Ex : 5 jours ouvrables">
+      </div>
+      <div class="form-group">
+        <label>Mode de Transport</label>
+        <select id="transport">
+          <option value="">— Sélectionner —</option>
+          <option>Voiture de service</option>
+          <option>Avion</option>
+          <option>Moto</option>
+          <option>Transport en commun</option>
+          <option>Mixte</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Hébergement</label>
+        <select id="hebergement">
+          <option value="">— Sélectionner —</option>
+          <option>Hôtel</option>
+          <option>Logement sur site</option>
+          <option>Résidence / appartement</option>
+          <option>Sans hébergement (mission locale)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Chef de Mission</label>
+        <input type="text" id="chef_mission" placeholder="Nom, Prénom – Fonction">
+      </div>
+      <div class="form-group">
+        <label>Date d'émission du rapport</label>
+        <input type="date" id="date_emission">
+      </div>
+      <div class="form-group">
+        <label>Version du Rapport</label>
+        <select id="version">
+          <option>V1.0 – Provisoire</option>
+          <option>V2.0 – Final</option>
+          <option>V3.0 – Révisé</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <span></span>
+    <span class="step-indicator">Étape 1 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(1)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 2 : ÉQUIPE =================== -->
+<div class="section-card" id="step-1">
+  <div class="card-header">
+    <div class="icon">👥</div>
+    <div>
+      <h2>2. Équipe Déployée</h2>
+      <div class="sub">Liste des membres de l'équipe de mission</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-equipe">
+      <thead>
+        <tr>
+          <th style="width:30px">#</th>
+          <th>Nom & Prénom</th>
+          <th>Fonction / Rôle</th>
+          <th>Structure / Entité</th>
+          <th>Période de présence</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="equipe-body">
+      </tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('equipe')">+ Ajouter un membre</button>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(0)">← Précédent</button>
+    <span class="step-indicator">Étape 2 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(2)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 3 : OBJECTIFS =================== -->
+<div class="section-card" id="step-2">
+  <div class="card-header">
+    <div class="icon">🎯</div>
+    <div>
+      <h2>3. Objectifs de la Mission</h2>
+      <div class="sub">Définir les objectifs général et spécifiques</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="subsection-title">3.1. Objectif Général</div>
+    <div class="form-group">
+      <label>Description de l'objectif général</label>
+      <textarea id="obj_general" rows="3" placeholder="Décrire en une ou deux phrases l'objectif principal de la mission..."></textarea>
+    </div>
+    <div class="subsection-title" style="margin-top:20px">3.2. Objectifs Spécifiques</div>
+    <table class="dynamic-table" id="table-objectifs">
+      <thead>
+        <tr>
+          <th style="width:70px">Réf.</th>
+          <th>Objectif Spécifique</th>
+          <th>Résultat Attendu</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="objectifs-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('objectifs')">+ Ajouter un objectif</button>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(1)">← Précédent</button>
+    <span class="step-indicator">Étape 3 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(3)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 4 : ACTIVITÉS =================== -->
+<div class="section-card" id="step-3">
+  <div class="card-header">
+    <div class="icon">📅</div>
+    <div>
+      <h2>4. Journal des Activités</h2>
+      <div class="sub">Déroulement jour par jour de la mission</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-activites">
+      <thead>
+        <tr>
+          <th style="width:90px">Date</th>
+          <th>Activités Réalisées</th>
+          <th style="width:150px">Personnes Impliquées</th>
+          <th style="width:180px">Observations / Résultats</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="activites-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('activites')">+ Ajouter une journée</button>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(2)">← Précédent</button>
+    <span class="step-indicator">Étape 4 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(4)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 5 : RÉSULTATS =================== -->
+<div class="section-card" id="step-4">
+  <div class="card-header">
+    <div class="icon">✅</div>
+    <div>
+      <h2>5. Résultats Obtenus</h2>
+      <div class="sub">Évaluation du niveau d'atteinte des objectifs</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-resultats">
+      <thead>
+        <tr>
+          <th style="width:70px">Réf.</th>
+          <th>Objectif Spécifique</th>
+          <th>Résultat Obtenu</th>
+          <th style="width:130px">Statut</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="resultats-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('resultats')">+ Ajouter un résultat</button>
+
+    <div class="subsection-title" style="margin-top:24px">Observations générales sur les résultats</div>
+    <textarea id="obs_resultats" rows="3" placeholder="Remarques globales sur les résultats de la mission..."></textarea>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(3)">← Précédent</button>
+    <span class="step-indicator">Étape 5 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(5)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 6 : DIFFICULTÉS =================== -->
+<div class="section-card" id="step-5">
+  <div class="card-header">
+    <div class="icon">⚠️</div>
+    <div>
+      <h2>6. Difficultés Rencontrées & Solutions Apportées</h2>
+      <div class="sub">Contraintes et mesures correctives</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-difficultes">
+      <thead>
+        <tr>
+          <th style="width:60px">N°</th>
+          <th>Difficulté / Contrainte</th>
+          <th style="width:160px">Impact</th>
+          <th>Solution Apportée</th>
+          <th style="width:110px">Statut</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="difficultes-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('difficultes')">+ Ajouter une difficulté</button>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(4)">← Précédent</button>
+    <span class="step-indicator">Étape 6 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(6)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 7 : RECOMMANDATIONS =================== -->
+<div class="section-card" id="step-6">
+  <div class="card-header">
+    <div class="icon">💡</div>
+    <div>
+      <h2>7. Recommandations & Actions à Suivre</h2>
+      <div class="sub">Plan d'action post-mission</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-recommandations">
+      <thead>
+        <tr>
+          <th style="width:60px">N°</th>
+          <th>Recommandation / Action</th>
+          <th style="width:150px">Responsable</th>
+          <th style="width:110px">Délai</th>
+          <th style="width:100px">Priorité</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="recommandations-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('recommandations')">+ Ajouter une recommandation</button>
+
+    <div class="subsection-title" style="margin-top:24px">Observations Générales du Chef de Mission</div>
+    <textarea id="obs_generales" rows="4" placeholder="Espace libre pour toute observation générale sur le déroulement global, la collaboration avec le client, le contexte local, etc."></textarea>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(5)">← Précédent</button>
+    <span class="step-indicator">Étape 7 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(7)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 8 : BUDGET =================== -->
+<div class="section-card" id="step-7">
+  <div class="card-header">
+    <div class="icon">💰</div>
+    <div>
+      <h2>8. Ressources Utilisées & Budget de Mission</h2>
+      <div class="sub">Suivi des dépenses prévisionnelles et réelles</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="subsection-title">8.1. Ressources Humaines</div>
+    <table class="dynamic-table" id="table-rh">
+      <thead>
+        <tr>
+          <th>Nom & Prénom</th>
+          <th style="width:140px">Rôle</th>
+          <th style="width:80px" class="center">Nb. Jours</th>
+          <th style="width:130px" class="right">Per Diem (FCFA/j)</th>
+          <th style="width:130px" class="right">Total (FCFA)</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="rh-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('rh')">+ Ajouter un membre</button>
+
+    <div class="subsection-title" style="margin-top:20px">8.2. Frais de Mission</div>
+    <table class="dynamic-table" id="table-frais">
+      <thead>
+        <tr>
+          <th>Poste de Dépense</th>
+          <th>Description</th>
+          <th style="width:140px" class="right">Prévu (FCFA)</th>
+          <th style="width:140px" class="right">Réel (FCFA)</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="frais-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('frais')">+ Ajouter un poste de dépense</button>
+
+    <div id="budget-total" style="margin-top:16px; background:var(--green-pale); padding:12px 16px; border-radius:6px; font-weight:700; color:var(--green-dark); font-size:14px;"></div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(6)">← Précédent</button>
+    <span class="step-indicator">Étape 8 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(8)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 9 : PIÈCES JOINTES =================== -->
+<div class="section-card" id="step-8">
+  <div class="card-header">
+    <div class="icon">📎</div>
+    <div>
+      <h2>9. Pièces Jointes & Documents Remis</h2>
+      <div class="sub">Inventaire des documents produits et transmis</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <table class="dynamic-table" id="table-pj">
+      <thead>
+        <tr>
+          <th style="width:60px">N°</th>
+          <th>Intitulé du Document</th>
+          <th style="width:110px">Type</th>
+          <th style="width:130px">Format / Nb. Pages</th>
+          <th style="width:160px">Remis à</th>
+          <th style="width:70px">Action</th>
+        </tr>
+      </thead>
+      <tbody id="pj-body"></tbody>
+    </table>
+    <button class="btn-add-row" onclick="addRow('pj')">+ Ajouter une pièce jointe</button>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(7)">← Précédent</button>
+    <span class="step-indicator">Étape 9 / 10</span>
+    <button class="btn-nav-next" onclick="goToStep(9)">Suivant →</button>
+  </div>
+</div>
+
+<!-- =================== SECTION 10 : SIGNATURES =================== -->
+<div class="section-card" id="step-9">
+  <div class="card-header">
+    <div class="icon">✍️</div>
+    <div>
+      <h2>10. Approbation & Signatures</h2>
+      <div class="sub">Validation et clôture du rapport</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="subsection-title">Tableau de Synthèse de Mission</div>
+    <div class="form-grid-2" style="margin-bottom:20px">
+      <div class="form-group">
+        <label>Objectifs atteints (sur le total)</label>
+        <input type="text" id="synthese_obj" placeholder="Ex : 4 / 5 objectifs">
+      </div>
+      <div class="form-group">
+        <label>Durée réelle vs durée prévue</label>
+        <input type="text" id="synthese_duree" placeholder="Ex : 5 jours réels / 5 jours prévus">
+      </div>
+      <div class="form-group">
+        <label>Budget consommé vs budget alloué</label>
+        <input type="text" id="synthese_budget" placeholder="Ex : 450 000 FCFA / 500 000 FCFA">
+      </div>
+      <div class="form-group">
+        <label>Satisfaction globale du client</label>
+        <select id="synthese_satis">
+          <option value="">— Sélectionner —</option>
+          <option>Très satisfait</option>
+          <option>Satisfait</option>
+          <option>Mitigé</option>
+          <option>Non satisfait</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subsection-title">Informations de Signature</div>
+    <div class="form-grid-3">
+      <div>
+        <div style="font-weight:700; color:var(--green-dark); margin-bottom:10px; font-size:13px;">Chef de Mission</div>
+        <div class="form-group"><label>Nom & Prénom</label><input type="text" id="sig1_nom" placeholder="Nom Prénom"></div>
+        <div class="form-group" style="margin-top:8px"><label>Fonction</label><input type="text" id="sig1_fonction" placeholder="Fonction"></div>
+        <div class="form-group" style="margin-top:8px"><label>Date</label><input type="date" id="sig1_date"></div>
+      </div>
+      <div>
+        <div style="font-weight:700; color:var(--green-dark); margin-bottom:10px; font-size:13px;">Superviseur Afrik Lonnya</div>
+        <div class="form-group"><label>Nom & Prénom</label><input type="text" id="sig2_nom" placeholder="Nom Prénom"></div>
+        <div class="form-group" style="margin-top:8px"><label>Fonction</label><input type="text" id="sig2_fonction" placeholder="Directeur / Responsable"></div>
+        <div class="form-group" style="margin-top:8px"><label>Date</label><input type="date" id="sig2_date"></div>
+      </div>
+      <div>
+        <div style="font-weight:700; color:var(--green-dark); margin-bottom:10px; font-size:13px;">Représentant du Client</div>
+        <div class="form-group"><label>Nom & Prénom</label><input type="text" id="sig3_nom" placeholder="Nom Prénom"></div>
+        <div class="form-group" style="margin-top:8px"><label>Fonction</label><input type="text" id="sig3_fonction" placeholder="Fonction"></div>
+        <div class="form-group" style="margin-top:8px"><label>Date</label><input type="date" id="sig3_date"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(8)">← Précédent</button>
+    <span class="step-indicator">Étape 10 / 10</span>
+    <button class="btn-nav-next" onclick="showPreview()" style="background:#FF6F00">👁️ Voir l'Aperçu Final</button>
+  </div>
+</div>
+
+<!-- =================== APERÇU / PREVIEW =================== -->
+<div class="section-card" id="section-preview">
+  <div class="card-header">
+    <div class="icon">👁️</div>
+    <div>
+      <h2>Aperçu du Rapport – Prêt à imprimer</h2>
+      <div class="sub">Vérifiez le rapport avant export PDF</div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div id="preview-content" class="preview-wrap"></div>
+  </div>
+  <div class="nav-buttons">
+    <button class="btn-nav-prev" onclick="goToStep(9)">← Retour au formulaire</button>
+    <span class="step-indicator">Aperçu Final</span>
+    <button class="btn-nav-next" onclick="printReport()" style="background:#FF6F00">🖨️ Exporter en PDF</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentStep = 0;
+const STEPS = 10;
+
+const tables = {
+  equipe: {
+    bodyId: 'equipe-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="equipe-row-${i}">
+        <td class="center">${i+1}</td>
+        <td><input type="text" placeholder="Nom Prénom"></td>
+        <td><input type="text" placeholder="Rôle / Fonction"></td>
+        <td><input type="text" placeholder="Afrik Lonnya / Autre" value="Afrik Lonnya"></td>
+        <td><input type="text" placeholder="JJ/MM au JJ/MM"></td>
+        <td><button class="btn-del" onclick="delRow('equipe',${i})">✕</button></td>
+      </tr>`
+  },
+  objectifs: {
+    bodyId: 'objectifs-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="objectifs-row-${i}">
+        <td><input type="text" placeholder="OS-0${i+1}" value="OS-0${i+1}"></td>
+        <td><textarea placeholder="Description de l'objectif spécifique..."></textarea></td>
+        <td><textarea placeholder="Résultat attendu mesurable..."></textarea></td>
+        <td><button class="btn-del" onclick="delRow('objectifs',${i})">✕</button></td>
+      </tr>`
+  },
+  activites: {
+    bodyId: 'activites-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="activites-row-${i}">
+        <td><input type="date"></td>
+        <td><textarea placeholder="Activités réalisées ce jour..."></textarea></td>
+        <td><input type="text" placeholder="Noms participants"></td>
+        <td><textarea placeholder="Observations, résultats, incidents..."></textarea></td>
+        <td><button class="btn-del" onclick="delRow('activites',${i})">✕</button></td>
+      </tr>`
+  },
+  resultats: {
+    bodyId: 'resultats-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="resultats-row-${i}">
+        <td><input type="text" placeholder="OS-0${i+1}" value="OS-0${i+1}"></td>
+        <td><textarea placeholder="Objectif spécifique concerné..."></textarea></td>
+        <td><textarea placeholder="Résultat concret obtenu..."></textarea></td>
+        <td>
+          <select onchange="this.className=this.value">
+            <option value="">— Statut —</option>
+            <option value="status-atteint">✔ Atteint</option>
+            <option value="status-partiel">⚠ Partiellement atteint</option>
+            <option value="status-non">✘ Non atteint</option>
+          </select>
+        </td>
+        <td><button class="btn-del" onclick="delRow('resultats',${i})">✕</button></td>
+      </tr>`
+  },
+  difficultes: {
+    bodyId: 'difficultes-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="difficultes-row-${i}">
+        <td><input type="text" placeholder="D-0${i+1}" value="D-0${i+1}"></td>
+        <td><textarea placeholder="Décrire la difficulté rencontrée..."></textarea></td>
+        <td><input type="text" placeholder="Ex : Retard de 1 jour"></td>
+        <td><textarea placeholder="Solution apportée..."></textarea></td>
+        <td>
+          <select>
+            <option value="">— Statut —</option>
+            <option>Résolu</option>
+            <option>En cours</option>
+            <option>Non résolu</option>
+          </select>
+        </td>
+        <td><button class="btn-del" onclick="delRow('difficultes',${i})">✕</button></td>
+      </tr>`
+  },
+  recommandations: {
+    bodyId: 'recommandations-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="recommandations-row-${i}">
+        <td><input type="text" placeholder="R-0${i+1}" value="R-0${i+1}"></td>
+        <td><textarea placeholder="Recommandation ou action à entreprendre..."></textarea></td>
+        <td><input type="text" placeholder="Responsable" value="Afrik Lonnya"></td>
+        <td><input type="date"></td>
+        <td>
+          <select>
+            <option>Haute</option>
+            <option>Moyenne</option>
+            <option>Basse</option>
+          </select>
+        </td>
+        <td><button class="btn-del" onclick="delRow('recommandations',${i})">✕</button></td>
+      </tr>`
+  },
+  rh: {
+    bodyId: 'rh-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="rh-row-${i}">
+        <td><input type="text" placeholder="Nom Prénom"></td>
+        <td><input type="text" placeholder="Chef de mission / Technicien..."></td>
+        <td class="center"><input type="number" min="0" placeholder="0" style="width:60px;text-align:center" oninput="calcRH(${i})"></td>
+        <td class="right"><input type="number" min="0" placeholder="0" style="text-align:right" oninput="calcRH(${i})"></td>
+        <td class="right"><input type="number" placeholder="0" id="rh-total-${i}" style="text-align:right;background:#f5f5f5" readonly></td>
+        <td><button class="btn-del" onclick="delRow('rh',${i});calcBudget()">✕</button></td>
+      </tr>`
+  },
+  frais: {
+    bodyId: 'frais-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="frais-row-${i}">
+        <td>
+          <select>
+            <option>Transport</option>
+            <option>Hébergement</option>
+            <option>Restauration</option>
+            <option>Communication</option>
+            <option>Matériel & Consommables</option>
+            <option>Divers / Imprévus</option>
+            <option>Autre</option>
+          </select>
+        </td>
+        <td><input type="text" placeholder="Description"></td>
+        <td class="right"><input type="number" min="0" placeholder="0" style="text-align:right" oninput="calcBudget()"></td>
+        <td class="right"><input type="number" min="0" placeholder="0" style="text-align:right" oninput="calcBudget()"></td>
+        <td><button class="btn-del" onclick="delRow('frais',${i});calcBudget()">✕</button></td>
+      </tr>`
+  },
+  pj: {
+    bodyId: 'pj-body',
+    counter: 0,
+    newRow: (i) => `
+      <tr id="pj-row-${i}">
+        <td class="center"><input type="text" placeholder="PJ-0${i+1}" value="PJ-0${i+1}" style="width:55px;text-align:center"></td>
+        <td><input type="text" placeholder="Intitulé du document..."></td>
+        <td>
+          <select>
+            <option>PDF</option>
+            <option>Word</option>
+            <option>Excel</option>
+            <option>Images</option>
+            <option>ZIP</option>
+            <option>Autre</option>
+          </select>
+        </td>
+        <td><input type="text" placeholder="Ex : 3 pages / PDF"></td>
+        <td><input type="text" placeholder="Client + Archives AL" value="Client + Archives AL"></td>
+        <td><button class="btn-del" onclick="delRow('pj',${i})">✕</button></td>
+      </tr>`
+  }
+};
+
+function addRow(tableName) {
+  const t = tables[tableName];
+  const tbody = document.getElementById(t.bodyId);
+  const div = document.createElement('tbody');
+  div.innerHTML = t.newRow(t.counter);
+  tbody.appendChild(div.firstElementChild);
+  t.counter++;
+}
+
+function delRow(tableName, i) {
+  const row = document.getElementById(tableName + '-row-' + i);
+  if (row) row.remove();
+}
+
+function calcRH(i) {
+  const row = document.getElementById('rh-row-' + i);
+  if (!row) return;
+  const inputs = row.querySelectorAll('input[type=number]');
+  const jours = parseFloat(inputs[0].value) || 0;
+  const perDiem = parseFloat(inputs[1].value) || 0;
+  const total = jours * perDiem;
+  document.getElementById('rh-total-' + i).value = total ? total.toLocaleString('fr-FR') : '';
+  calcBudget();
+}
+
+function calcBudget() {
+  let totalRH = 0, totalPrev = 0, totalReel = 0;
+  document.querySelectorAll('#rh-body tr').forEach(row => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    if (inputs.length >= 2) {
+      const j = parseFloat(inputs[0].value)||0;
+      const p = parseFloat(inputs[1].value)||0;
+      totalRH += j * p;
+    }
+  });
+  document.querySelectorAll('#frais-body tr').forEach(row => {
+    const inputs = row.querySelectorAll('input[type=number]');
+    if (inputs.length >= 2) {
+      totalPrev += parseFloat(inputs[0].value)||0;
+      totalReel += parseFloat(inputs[1].value)||0;
+    }
+  });
+  const el = document.getElementById('budget-total');
+  if (el) {
+    el.innerHTML = `
+      💰 Total RH : <span style="color:#1B5E20">${totalRH.toLocaleString('fr-FR')} FCFA</span> &nbsp;|&nbsp;
+      Budget Frais Prévu : <span style="color:#1B5E20">${totalPrev.toLocaleString('fr-FR')} FCFA</span> &nbsp;|&nbsp;
+      Budget Frais Réel : <span style="color:#1B5E20">${totalReel.toLocaleString('fr-FR')} FCFA</span> &nbsp;|&nbsp;
+      <strong>TOTAL GLOBAL RÉEL : ${(totalRH + totalReel).toLocaleString('fr-FR')} FCFA</strong>
+    `;
+  }
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+
+function goToStep(n) {
+  document.getElementById('section-preview').classList.remove('active');
+  for (let i = 0; i < STEPS; i++) {
+    const el = document.getElementById('step-' + i);
+    if (el) el.classList.remove('active');
+    const tab = document.querySelectorAll('.step-tab')[i];
+    if (tab) {
+      tab.classList.remove('active', 'done');
+      if (i < n) tab.classList.add('done');
+    }
+  }
+  const el = document.getElementById('step-' + n);
+  if (el) el.classList.add('active');
+  const tab = document.querySelectorAll('.step-tab')[n];
+  if (tab) tab.classList.add('active');
+  currentStep = n;
+  window.scrollTo(0, 0);
+}
+
+// ─── PREVIEW ─────────────────────────────────────────────────────────────────
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || '—') : '—';
+}
+
+function tableToHTML(bodyId, headers) {
+  const tbody = document.getElementById(bodyId);
+  if (!tbody) return '<p><em>Aucune donnée.</em></p>';
+  const rows = tbody.querySelectorAll('tr');
+  if (rows.length === 0) return '<p><em>Aucune donnée renseignée.</em></p>';
+  let html = '<table class="preview-table"><thead><tr>';
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+  rows.forEach((row, ri) => {
+    html += `<tr>`;
+    row.querySelectorAll('input, select, textarea').forEach(inp => {
+      html += `<td>${inp.value || '—'}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += '</tbody></table>';
+  return html;
+}
+
+function showPreview() {
+  // Hide all steps
+  for (let i = 0; i < STEPS; i++) {
+    const el = document.getElementById('step-' + i);
+    if (el) el.classList.remove('active');
+  }
+  const preview = document.getElementById('section-preview');
+  preview.classList.add('active');
+
+  const content = document.getElementById('preview-content');
+
+  const fmt = (d) => {
+    if (!d || d === '—') return '—';
+    try {
+      const [y,m,day] = d.split('-');
+      return `${day}/${m}/${y}`;
+    } catch(e) { return d; }
+  };
+
+  content.innerHTML = `
+    <!-- COVER -->
+    <div class="preview-cover">
+      <div class="pc-company">AFRIK LONNYA</div>
+      <div class="pc-tagline">Solutions Aquacoles &amp; Agroalimentaires pour l'Afrique</div>
+      <div class="pc-title">RAPPORT DE MISSION</div>
+      <div class="pc-project">${v('mission_title')}</div>
+      <table class="preview-table" style="max-width:500px;margin:16px auto 0;">
+        <tr><td class="lbl">Référence</td><td>${v('ref_rapport')}</td></tr>
+        <tr><td class="lbl">Client</td><td>${v('client')}</td></tr>
+        <tr><td class="lbl">Site</td><td>${v('lieu')}</td></tr>
+        <tr><td class="lbl">Période</td><td>${fmt(v('date_debut'))} au ${fmt(v('date_fin'))}</td></tr>
+        <tr><td class="lbl">Chef de Mission</td><td>${v('chef_mission')}</td></tr>
+        <tr><td class="lbl">Version</td><td>${v('version')}</td></tr>
+        <tr><td class="lbl">Date d'émission</td><td>${fmt(v('date_emission'))}</td></tr>
+      </table>
+    </div>
+
+    <!-- S1 -->
+    <div class="preview-section-title">1. INFORMATIONS GÉNÉRALES</div>
+    <table class="preview-table">
+      <tr><td class="lbl">Type de mission</td><td>${v('mission_type')}</td><td class="lbl">Projet</td><td>${v('projet')}</td></tr>
+      <tr><td class="lbl">Durée</td><td>${v('duree')}</td><td class="lbl">Transport</td><td>${v('transport')}</td></tr>
+      <tr><td class="lbl">Hébergement</td><td>${v('hebergement')}</td><td class="lbl">Chef de mission</td><td>${v('chef_mission')}</td></tr>
+    </table>
+
+    <!-- S2 -->
+    <div class="preview-section-title">2. ÉQUIPE DÉPLOYÉE</div>
+    ${tableToHTML('equipe-body', ['#', 'Nom & Prénom', 'Fonction', 'Structure', 'Période'])}
+
+    <!-- S3 -->
+    <div class="preview-section-title">3. OBJECTIFS DE LA MISSION</div>
+    <div class="preview-sub">Objectif Général</div>
+    <p>${v('obj_general')}</p>
+    <div class="preview-sub">Objectifs Spécifiques</div>
+    ${tableToHTML('objectifs-body', ['Réf.', 'Objectif Spécifique', 'Résultat Attendu'])}
+
+    <!-- S4 -->
+    <div class="preview-section-title">4. JOURNAL DES ACTIVITÉS</div>
+    ${tableToHTML('activites-body', ['Date', 'Activités Réalisées', 'Personnes Impliquées', 'Observations'])}
+
+    <!-- S5 -->
+    <div class="preview-section-title">5. RÉSULTATS OBTENUS</div>
+    ${tableToHTML('resultats-body', ['Réf.', 'Objectif', 'Résultat Obtenu', 'Statut'])}
+    ${v('obs_resultats') !== '—' ? `<div class="preview-sub">Observations</div><p>${v('obs_resultats')}</p>` : ''}
+
+    <!-- S6 -->
+    <div class="preview-section-title">6. DIFFICULTÉS & SOLUTIONS</div>
+    ${tableToHTML('difficultes-body', ['N°', 'Difficulté', 'Impact', 'Solution', 'Statut'])}
+
+    <!-- S7 -->
+    <div class="preview-section-title">7. RECOMMANDATIONS & ACTIONS</div>
+    ${tableToHTML('recommandations-body', ['N°', 'Recommandation', 'Responsable', 'Délai', 'Priorité'])}
+    ${v('obs_generales') !== '—' ? `<div class="preview-sub">Observations Générales</div><p>${v('obs_generales')}</p>` : ''}
+
+    <!-- S8 -->
+    <div class="preview-section-title">8. BUDGET DE MISSION</div>
+    <div class="preview-sub">Ressources Humaines</div>
+    ${tableToHTML('rh-body', ['Nom & Prénom', 'Rôle', 'Nb. Jours', 'Per Diem (FCFA/j)', 'Total (FCFA)'])}
+    <div class="preview-sub">Frais de Mission</div>
+    ${tableToHTML('frais-body', ['Poste', 'Description', 'Prévu (FCFA)', 'Réel (FCFA)'])}
+
+    <!-- S9 -->
+    <div class="preview-section-title">9. PIÈCES JOINTES</div>
+    ${tableToHTML('pj-body', ['N°', 'Intitulé', 'Type', 'Format', 'Remis à'])}
+
+    <!-- S10 -->
+    <div class="preview-section-title">10. APPROBATION & SIGNATURES</div>
+    <table class="preview-table">
+      <tr><td class="lbl">Objectifs atteints</td><td>${v('synthese_obj')}</td><td class="lbl">Durée réelle/prévue</td><td>${v('synthese_duree')}</td></tr>
+      <tr><td class="lbl">Budget consommé/alloué</td><td>${v('synthese_budget')}</td><td class="lbl">Satisfaction client</td><td><strong>${v('synthese_satis')}</strong></td></tr>
+    </table>
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-title">Chef de Mission</div>
+        <p>Nom : <strong>${v('sig1_nom')}</strong><br>Fonction : ${v('sig1_fonction')}<br>Date : ${fmt(v('sig1_date'))}</p>
+        <div class="sig-line">Signature &amp; Cachet</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">Superviseur Afrik Lonnya</div>
+        <p>Nom : <strong>${v('sig2_nom')}</strong><br>Fonction : ${v('sig2_fonction')}<br>Date : ${fmt(v('sig2_date'))}</p>
+        <div class="sig-line">Signature &amp; Cachet</div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-title">Représentant du Client</div>
+        <p>Nom : <strong>${v('sig3_nom')}</strong><br>Fonction : ${v('sig3_fonction')}<br>Date : ${fmt(v('sig3_date'))}</p>
+        <div class="sig-line">Signature &amp; Cachet</div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:30px;color:#888;font-size:11px;">
+      AFRIK LONNYA | BP 00 – Ouagadougou, Burkina Faso | contact@afriklonnya.com
+    </p>
+  `;
+  window.scrollTo(0, 0);
+}
+
+// ─── SAVE / LOAD ─────────────────────────────────────────────────────────────
+
+function saveData() {
+  const data = {};
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    if (el.id) data[el.id] = el.value;
+  });
+  localStorage.setItem('afrik_rapport', JSON.stringify(data));
+  showToast('✅ Rapport sauvegardé dans le navigateur');
+}
+
+function loadData() {
+  const raw = localStorage.getItem('afrik_rapport');
+  if (!raw) { showToast('⚠️ Aucune sauvegarde trouvée'); return; }
+  const data = JSON.parse(raw);
+  Object.entries(data).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+  showToast('📂 Données chargées avec succès');
+}
+
+function printReport() {
+  showPreview();
+  setTimeout(() => window.print(), 500);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Add initial rows
+  addRow('equipe'); addRow('equipe');
+  addRow('objectifs'); addRow('objectifs'); addRow('objectifs');
+  addRow('activites'); addRow('activites'); addRow('activites');
+  addRow('resultats'); addRow('resultats'); addRow('resultats');
+  addRow('difficultes'); addRow('difficultes');
+  addRow('recommandations'); addRow('recommandations');
+  addRow('rh'); addRow('rh');
+  addRow('frais'); addRow('frais'); addRow('frais');
+  addRow('pj'); addRow('pj');
+
+  // Try to reload saved data
+  const raw = localStorage.getItem('afrik_rapport');
+  if (raw) {
+    const data = JSON.parse(raw);
+    Object.entries(data).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+  }
+});
+</script>
+</body>
+</html>
