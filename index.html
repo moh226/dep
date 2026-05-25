@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rapport de Mission – Afrik Lonnya</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* ===== RESET & BASE ===== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -90,7 +91,12 @@ body {
 }
 .step-tab:hover { color: white; }
 .step-tab.active { color: white; border-bottom-color: #A5D6A7; font-weight: 700; }
-.step-tab.done { color: #81C784; }
+.step-tab.done   { color: #81C784; }
+.step-tab.done-incomplete { color: #FFB74D; border-bottom-color: #FFB74D; }
+
+/* Icônes d'état sur les onglets */
+.step-tab.done::after           { content: ' ✓'; font-size: 10px; opacity: 0.9; }
+.step-tab.done-incomplete::after { content: ' ⚠'; font-size: 10px; opacity: 0.9; }
 
 /* ===== LAYOUT ===== */
 .container {
@@ -360,6 +366,127 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   #section-preview { display: block !important; }
   .preview-wrap { padding: 0; }
 }
+
+/* ===== VALIDATION CHAMPS OBLIGATOIRES ===== */
+.field-error {
+  border-color: #E53935 !important;
+  box-shadow: 0 0 0 3px rgba(229,57,53,0.15) !important;
+  animation: shake 0.35s ease;
+}
+.field-error-msg {
+  font-size: 11px;
+  color: #C62828;
+  margin-top: 4px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+label .required-star {
+  color: #E53935;
+  margin-left: 2px;
+}
+.required-legend {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+  text-align: right;
+}
+.validation-banner {
+  display: none;
+  background: #FFEBEE;
+  border: 1px solid #FFCDD2;
+  border-radius: 7px;
+  padding: 11px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #C62828;
+  font-weight: 600;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+/* ===== INDICATEUR SAUVEGARDE ===== */
+.save-indicator {
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all 0.4s;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+.save-indicator.unsaved  { background: rgba(255,111,0,0.28); color: #FFD180; }
+.save-indicator.saved    { background: rgba(76,175,80,0.2);  color: #A5D6A7; }
+.save-indicator.saving   { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.65); }
+.save-indicator.error    { background: rgba(229,57,53,0.3);  color: #FFCDD2; }
+
+/* ===== MODAL CHARGEMENT ===== */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-box {
+  background: white;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 640px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+.modal-header {
+  background: var(--green-dark);
+  color: white;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-header h3 { font-size: 15px; font-weight: 700; }
+.modal-close {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-body { overflow-y: auto; padding: 16px; flex: 1; }
+.modal-item {
+  border: 1.5px solid #e0e0e0;
+  border-radius: 7px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.modal-item:hover { border-color: var(--green-light); background: var(--green-pale); }
+.modal-item-ref { font-size: 11px; font-weight: 700; color: var(--green-light); text-transform: uppercase; letter-spacing: 0.5px; }
+.modal-item-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 3px 0; }
+.modal-item-meta { font-size: 11px; color: var(--muted); }
+.modal-item-del {
+  float: right;
+  background: #FFEBEE;
+  color: #C62828;
+  border: 1px solid #FFCDD2;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  margin-left: 10px;
+}
+.modal-item-del:hover { background: #FFCDD2; }
+
 </style>
 </head>
 <body>
@@ -371,8 +498,10 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
     <div class="topbar-sub">Rapport de Mission – Formulaire en ligne</div>
   </div>
   <div class="topbar-actions">
+    <span class="save-indicator saved" id="save-indicator">✓ Sauvegardé</span>
+    <button class="btn btn-outline" onclick="newRapport()">➕ Nouveau</button>
     <button class="btn btn-outline" onclick="saveData()">💾 Sauvegarder</button>
-    <button class="btn btn-outline" onclick="loadData()">📂 Charger</button>
+    <button class="btn btn-outline" onclick="loadData()">📂 Mes rapports</button>
     <button class="btn btn-white" onclick="showPreview()">👁️ Aperçu</button>
     <button class="btn btn-orange" onclick="printReport()">🖨️ Exporter PDF</button>
   </div>
@@ -407,13 +536,16 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
     </div>
   </div>
   <div class="card-body">
+
+    <div class="validation-banner" id="validation-banner"></div>
+
     <div class="form-grid-2">
       <div class="form-group full">
-        <label>Intitulé de la Mission *</label>
+        <label>Intitulé de la Mission <span class="required-star">*</span></label>
         <input type="text" id="mission_title" placeholder="Ex : Installation système IoT de surveillance qualité eau – Centre Piscicole Bagré">
       </div>
       <div class="form-group">
-        <label>Référence du Rapport</label>
+        <label>Référence du Rapport <span class="required-star">*</span></label>
         <input type="text" id="ref_rapport" placeholder="Ex : AL-RM-2026-001">
       </div>
       <div class="form-group">
@@ -443,7 +575,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
         <input type="text" id="lieu" placeholder="Ex : Bagré, Province du Boulgou, Région du Centre-Est, Burkina Faso">
       </div>
       <div class="form-group">
-        <label>Date de Début</label>
+        <label>Date de Début <span class="required-star">*</span></label>
         <input type="date" id="date_debut">
       </div>
       <div class="form-group">
@@ -476,7 +608,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
         </select>
       </div>
       <div class="form-group">
-        <label>Chef de Mission</label>
+        <label>Chef de Mission <span class="required-star">*</span></label>
         <input type="text" id="chef_mission" placeholder="Nom, Prénom – Fonction">
       </div>
       <div class="form-group">
@@ -492,6 +624,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
         </select>
       </div>
     </div>
+    <p class="required-legend"><span class="required-star">*</span> Champs obligatoires — requis avant toute sauvegarde</p>
   </div>
   <div class="nav-buttons">
     <span></span>
@@ -610,6 +743,12 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
     </div>
   </div>
   <div class="card-body">
+
+    <div id="sync-banner" style="display:none;align-items:center;justify-content:space-between;gap:12px;background:#E3F2FD;border:1px solid #90CAF9;border-radius:7px;padding:11px 16px;margin-bottom:14px;font-size:12px;color:#1565C0">
+      <span>📋 <span id="sync-count" style="font-weight:700"></span> objectif(s) défini(s) à l'étape 3 — importez-les pour pré-remplir ce tableau automatiquement.</span>
+      <button onclick="syncResultatsFromObjectifs()" style="flex-shrink:0;background:#1565C0;color:white;border:none;padding:7px 16px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;transition:background .2s" onmouseover="this.style.background='#0D47A1'" onmouseout="this.style.background='#1565C0'">🔄 Synchroniser depuis les Objectifs</button>
+    </div>
+
     <table class="dynamic-table" id="table-resultats">
       <thead>
         <tr>
@@ -622,7 +761,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
       </thead>
       <tbody id="resultats-body"></tbody>
     </table>
-    <button class="btn-add-row" onclick="addRow('resultats')">+ Ajouter un résultat</button>
+    <button class="btn-add-row" onclick="addRow('resultats')">+ Ajouter un résultat manuellement</button>
 
     <div class="subsection-title" style="margin-top:24px">Observations générales sur les résultats</div>
     <textarea id="obs_resultats" rows="3" placeholder="Remarques globales sur les résultats de la mission..."></textarea>
@@ -869,6 +1008,19 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 
 </div><!-- /container -->
 
+<!-- MODAL CHARGEMENT -->
+<div class="modal-overlay" id="load-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📂 Charger un rapport sauvegardé</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-list">
+      <p style="text-align:center;color:#888;padding:30px">Chargement...</p>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -876,6 +1028,9 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let currentStep = 0;
 const STEPS = 10;
+
+// Étapes déjà visitées — l'état incomplet n'est affiché qu'après une première visite
+const visitedSteps = new Set([0]);
 
 const tables = {
   equipe: {
@@ -1084,25 +1239,168 @@ function calcBudget() {
   }
 }
 
+// ─── SYNCHRONISATION OBJECTIFS → RÉSULTATS ───────────────────────────────────
+
+function updateSyncBanner() {
+  const banner = document.getElementById('sync-banner');
+  const countEl = document.getElementById('sync-count');
+  if (!banner) return;
+  const objRows = document.querySelectorAll('#objectifs-body tr');
+  const filled = Array.from(objRows).filter(row => {
+    const inputs = row.querySelectorAll('input:not([readonly]), textarea');
+    return Array.from(inputs).some(el => el.value.trim() !== '');
+  });
+  if (filled.length > 0) {
+    countEl.textContent = filled.length;
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+function syncResultatsFromObjectifs() {
+  const objRows = document.querySelectorAll('#objectifs-body tr');
+  const filledRows = Array.from(objRows).filter(row => {
+    const inputs = row.querySelectorAll('input:not([readonly]), textarea');
+    return Array.from(inputs).some(el => el.value.trim() !== '');
+  });
+
+  if (filledRows.length === 0) {
+    showToast('⚠️ Aucun objectif saisi à l\'étape 3');
+    return;
+  }
+
+  const hasExistingData = Array.from(
+    document.querySelectorAll('#resultats-body textarea')
+  ).some(el => el.value.trim() !== '');
+
+  if (hasExistingData) {
+    if (!confirm(`Cette action va remplacer les ${document.querySelectorAll('#resultats-body tr').length} ligne(s) de résultats existantes par les ${filledRows.length} objectif(s) de l'étape 3.\n\nContinuer ?`)) return;
+  }
+
+  document.getElementById('resultats-body').innerHTML = '';
+  tables.resultats.counter = 0;
+
+  filledRows.forEach(row => {
+    const inputs = row.querySelectorAll('input:not([readonly]), textarea');
+    const ref     = inputs[0]?.value || '';
+    const objDesc = inputs[1]?.value || '';
+
+    addRow('resultats');
+    const newRow = document.querySelector('#resultats-body tr:last-child');
+    const rInputs = newRow.querySelectorAll('input:not([readonly]), textarea');
+    if (rInputs[0]) rInputs[0].value = ref;
+    if (rInputs[1]) rInputs[1].value = objDesc;
+  });
+
+  showToast(`🔄 ${filledRows.length} ligne(s) importée(s) depuis les objectifs`);
+  document.getElementById('sync-banner').style.display = 'none';
+}
+
+// ─── VALIDATION PAR ÉTAPE ─────────────────────────────────────────────────────
+
+const REQUIRED_FIELDS = [
+  { id: 'mission_title', label: 'Intitulé de la Mission' },
+  { id: 'ref_rapport',   label: 'Référence du Rapport'  },
+  { id: 'date_debut',    label: 'Date de Début'          },
+  { id: 'chef_mission',  label: 'Chef de Mission'        },
+];
+
+// Retourne true si l'étape est considérée complète
+function isStepValid(n) {
+  const hasTableContent = (selector) =>
+    Array.from(document.querySelectorAll(selector)).some(row => {
+      const inputs = row.querySelectorAll('input:not([readonly]), textarea');
+      return Array.from(inputs).some(el => el.value.trim() !== '');
+    });
+
+  switch (n) {
+    case 0: // Infos générales — 4 champs obligatoires
+      return REQUIRED_FIELDS.every(({ id }) => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '';
+      });
+    case 1: // Équipe — au moins 1 membre avec un nom
+      return Array.from(document.querySelectorAll('#equipe-body tr')).some(row => {
+        const inp = row.querySelectorAll('input:not([readonly])');
+        return inp[0] && inp[0].value.trim() !== '';
+      });
+    case 2: // Objectifs — au moins 1 objectif décrit
+      return Array.from(document.querySelectorAll('#objectifs-body tr')).some(row => {
+        const ta = row.querySelectorAll('textarea');
+        return ta[0] && ta[0].value.trim() !== '';
+      });
+    case 3: // Activités — au moins 1 activité décrite
+      return Array.from(document.querySelectorAll('#activites-body tr')).some(row => {
+        const ta = row.querySelectorAll('textarea');
+        return ta[0] && ta[0].value.trim() !== '';
+      });
+    case 4: // Résultats — au moins 1 résultat avec un statut sélectionné
+      return Array.from(document.querySelectorAll('#resultats-body tr')).some(row => {
+        const sel = row.querySelector('select');
+        return sel && sel.value !== '';
+      });
+    case 5: // Difficultés — optionnel
+    case 6: // Recommandations — optionnel
+    case 8: // Pièces jointes — optionnel
+      return true;
+    case 7: // Budget — au moins 1 ligne RH ou Frais avec du contenu
+      return hasTableContent('#rh-body tr') || hasTableContent('#frais-body tr');
+    case 9: // Signatures — au moins le nom du chef de mission
+      const sig = document.getElementById('sig1_nom');
+      return sig && sig.value.trim() !== '';
+    default:
+      return true;
+  }
+}
+
+// Met à jour l'état visuel (done / done-incomplete / neutre) de tous les onglets
+function refreshTabStates() {
+  const tabs = document.querySelectorAll('.step-tab');
+  for (let i = 0; i < STEPS; i++) {
+    const tab = tabs[i];
+    if (!tab || i === currentStep) continue;
+    tab.classList.remove('done', 'done-incomplete');
+    if (visitedSteps.has(i)) {
+      tab.classList.add(isStepValid(i) ? 'done' : 'done-incomplete');
+    }
+  }
+}
+
 // ─── NAVIGATION ──────────────────────────────────────────────────────────────
 
 function goToStep(n) {
+  // Marquer l'étape courante comme visitée avant de partir
+  visitedSteps.add(currentStep);
+
+  // Avertissement doux si l'étape actuelle est incomplète et qu'on avance
+  const warnSteps = new Set([0, 1, 2, 3, 4, 7, 9]);
+  if (n > currentStep && warnSteps.has(currentStep) && !isStepValid(currentStep)) {
+    showToast('⚠ Étape ' + (currentStep + 1) + ' incomplète — pensez à la compléter');
+  }
+
   document.getElementById('section-preview').classList.remove('active');
   for (let i = 0; i < STEPS; i++) {
     const el = document.getElementById('step-' + i);
     if (el) el.classList.remove('active');
     const tab = document.querySelectorAll('.step-tab')[i];
-    if (tab) {
-      tab.classList.remove('active', 'done');
-      if (i < n) tab.classList.add('done');
-    }
+    if (tab) tab.classList.remove('active', 'done', 'done-incomplete');
   }
+
   const el = document.getElementById('step-' + n);
   if (el) el.classList.add('active');
   const tab = document.querySelectorAll('.step-tab')[n];
   if (tab) tab.classList.add('active');
+
   currentStep = n;
+  visitedSteps.add(n);
   window.scrollTo(0, 0);
+
+  // Bannière sync sur l'étape Résultats
+  if (n === 4) updateSyncBanner();
+
+  // Rafraîchir l'état visuel de tous les onglets
+  refreshTabStates();
 }
 
 // ─── PREVIEW ─────────────────────────────────────────────────────────────────
@@ -1120,7 +1418,7 @@ function tableToHTML(bodyId, headers) {
   let html = '<table class="preview-table"><thead><tr>';
   headers.forEach(h => { html += `<th>${h}</th>`; });
   html += '</tr></thead><tbody>';
-  rows.forEach((row, ri) => {
+  rows.forEach((row) => {
     html += `<tr>`;
     row.querySelectorAll('input, select, textarea').forEach(inp => {
       html += `<td>${inp.value || '—'}</td>`;
@@ -1132,7 +1430,6 @@ function tableToHTML(bodyId, headers) {
 }
 
 function showPreview() {
-  // Hide all steps
   for (let i = 0; i < STEPS; i++) {
     const el = document.getElementById('step-' + i);
     if (el) el.classList.remove('active');
@@ -1151,7 +1448,6 @@ function showPreview() {
   };
 
   content.innerHTML = `
-    <!-- COVER -->
     <div class="preview-cover">
       <div class="pc-company">AFRIK LONNYA</div>
       <div class="pc-tagline">Solutions Aquacoles &amp; Agroalimentaires pour l'Afrique</div>
@@ -1168,7 +1464,6 @@ function showPreview() {
       </table>
     </div>
 
-    <!-- S1 -->
     <div class="preview-section-title">1. INFORMATIONS GÉNÉRALES</div>
     <table class="preview-table">
       <tr><td class="lbl">Type de mission</td><td>${v('mission_type')}</td><td class="lbl">Projet</td><td>${v('projet')}</td></tr>
@@ -1176,47 +1471,38 @@ function showPreview() {
       <tr><td class="lbl">Hébergement</td><td>${v('hebergement')}</td><td class="lbl">Chef de mission</td><td>${v('chef_mission')}</td></tr>
     </table>
 
-    <!-- S2 -->
     <div class="preview-section-title">2. ÉQUIPE DÉPLOYÉE</div>
     ${tableToHTML('equipe-body', ['#', 'Nom & Prénom', 'Fonction', 'Structure', 'Période'])}
 
-    <!-- S3 -->
     <div class="preview-section-title">3. OBJECTIFS DE LA MISSION</div>
     <div class="preview-sub">Objectif Général</div>
     <p>${v('obj_general')}</p>
     <div class="preview-sub">Objectifs Spécifiques</div>
     ${tableToHTML('objectifs-body', ['Réf.', 'Objectif Spécifique', 'Résultat Attendu'])}
 
-    <!-- S4 -->
     <div class="preview-section-title">4. JOURNAL DES ACTIVITÉS</div>
     ${tableToHTML('activites-body', ['Date', 'Activités Réalisées', 'Personnes Impliquées', 'Observations'])}
 
-    <!-- S5 -->
     <div class="preview-section-title">5. RÉSULTATS OBTENUS</div>
     ${tableToHTML('resultats-body', ['Réf.', 'Objectif', 'Résultat Obtenu', 'Statut'])}
     ${v('obs_resultats') !== '—' ? `<div class="preview-sub">Observations</div><p>${v('obs_resultats')}</p>` : ''}
 
-    <!-- S6 -->
     <div class="preview-section-title">6. DIFFICULTÉS & SOLUTIONS</div>
     ${tableToHTML('difficultes-body', ['N°', 'Difficulté', 'Impact', 'Solution', 'Statut'])}
 
-    <!-- S7 -->
     <div class="preview-section-title">7. RECOMMANDATIONS & ACTIONS</div>
     ${tableToHTML('recommandations-body', ['N°', 'Recommandation', 'Responsable', 'Délai', 'Priorité'])}
     ${v('obs_generales') !== '—' ? `<div class="preview-sub">Observations Générales</div><p>${v('obs_generales')}</p>` : ''}
 
-    <!-- S8 -->
     <div class="preview-section-title">8. BUDGET DE MISSION</div>
     <div class="preview-sub">Ressources Humaines</div>
     ${tableToHTML('rh-body', ['Nom & Prénom', 'Rôle', 'Nb. Jours', 'Per Diem (FCFA/j)', 'Total (FCFA)'])}
     <div class="preview-sub">Frais de Mission</div>
     ${tableToHTML('frais-body', ['Poste', 'Description', 'Prévu (FCFA)', 'Réel (FCFA)'])}
 
-    <!-- S9 -->
     <div class="preview-section-title">9. PIÈCES JOINTES</div>
     ${tableToHTML('pj-body', ['N°', 'Intitulé', 'Type', 'Format', 'Remis à'])}
 
-    <!-- S10 -->
     <div class="preview-section-title">10. APPROBATION & SIGNATURES</div>
     <table class="preview-table">
       <tr><td class="lbl">Objectifs atteints</td><td>${v('synthese_obj')}</td><td class="lbl">Durée réelle/prévue</td><td>${v('synthese_duree')}</td></tr>
@@ -1246,26 +1532,268 @@ function showPreview() {
   window.scrollTo(0, 0);
 }
 
-// ─── SAVE / LOAD ─────────────────────────────────────────────────────────────
+// ─── AUTO-SAVE & DIRTY TRACKING ──────────────────────────────────────────────
 
-function saveData() {
-  const data = {};
-  document.querySelectorAll('input, select, textarea').forEach(el => {
-    if (el.id) data[el.id] = el.value;
-  });
-  localStorage.setItem('afrik_rapport', JSON.stringify(data));
-  showToast('✅ Rapport sauvegardé dans le navigateur');
+let isDirty  = false;
+let isSaving = false;
+
+function markDirty() {
+  if (!isDirty) {
+    isDirty = true;
+    const ind = document.getElementById('save-indicator');
+    if (ind) { ind.className = 'save-indicator unsaved'; ind.textContent = '● Non sauvegardé'; }
+  }
+  // Rafraîchir les onglets 600 ms après la dernière frappe (débounce)
+  clearTimeout(markDirty._t);
+  markDirty._t = setTimeout(refreshTabStates, 600);
 }
 
-function loadData() {
-  const raw = localStorage.getItem('afrik_rapport');
-  if (!raw) { showToast('⚠️ Aucune sauvegarde trouvée'); return; }
-  const data = JSON.parse(raw);
-  Object.entries(data).forEach(([id, val]) => {
-    const el = document.getElementById(id);
-    if (el) el.value = val;
+function markClean(label) {
+  isDirty = false;
+  const now = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const ind = document.getElementById('save-indicator');
+  if (ind) {
+    ind.className = 'save-indicator saved';
+    ind.textContent = label || ('✓ Sauvegardé à ' + now);
+  }
+}
+
+// Auto-save silencieux toutes les 2 minutes
+setInterval(async () => {
+  const ref = document.getElementById('ref_rapport')?.value?.trim();
+  if (!isDirty || !ref || isSaving) return;
+  await saveData(true);
+}, 120000);
+
+window.addEventListener('beforeunload', e => {
+  if (isDirty) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ─── SUPABASE ────────────────────────────────────────────────────────────────
+const SUPABASE_URL  = 'https://clnvstnjezatiosipaak.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsbnZzdG5qZXphdGlvc2lwYWFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzNTEzMDUsImV4cCI6MjA5NDkyNzMwNX0.fFXOp_rJdcGPFq1FOnWNDwHOFVSP7anZ-BsOInUaESM';
+const _supabase     = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const TABLE_NAMES = ['equipe','objectifs','activites','resultats','difficultes','recommandations','rh','frais','pj'];
+
+function collectData() {
+  const fields = {};
+  document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+    fields[el.id] = el.value;
   });
-  showToast('📂 Données chargées avec succès');
+  const dynTables = {};
+  TABLE_NAMES.forEach(name => {
+    const t = tables[name];
+    const tbody = document.getElementById(t.bodyId);
+    if (!tbody) return;
+    const rows = [];
+    tbody.querySelectorAll('tr').forEach(row => {
+      const vals = [];
+      row.querySelectorAll('input:not([readonly]), select, textarea').forEach(el => vals.push(el.value));
+      if (vals.some(v => v !== '')) rows.push(vals);
+    });
+    dynTables[name] = rows;
+  });
+  return { fields, dynTables };
+}
+
+function restoreData(data) {
+  if (data.fields) {
+    Object.entries(data.fields).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+  }
+  if (data.dynTables) {
+    Object.entries(data.dynTables).forEach(([name, rows]) => {
+      const t = tables[name];
+      const tbody = document.getElementById(t.bodyId);
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      t.counter = 0;
+      rows.forEach(vals => {
+        addRow(name);
+        const lastRow = tbody.lastElementChild;
+        const inputs = lastRow.querySelectorAll('input, select, textarea');
+        vals.forEach((val, i) => { if (inputs[i]) inputs[i].value = val; });
+      });
+    });
+  }
+  const rhBody = document.getElementById('rh-body');
+  if (rhBody) {
+    rhBody.querySelectorAll('tr').forEach((_, idx) => calcRH(idx));
+  }
+  calcBudget();
+}
+
+// ─── VALIDATION FORMULAIRE ────────────────────────────────────────────────────
+
+function clearValidation() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
+  document.querySelectorAll('.field-error-msg').forEach(el => el.remove());
+  const banner = document.getElementById('validation-banner');
+  if (banner) { banner.style.display = 'none'; banner.textContent = ''; }
+}
+
+function validateForm() {
+  clearValidation();
+  const errors = [];
+
+  REQUIRED_FIELDS.forEach(({ id, label }) => {
+    const el = document.getElementById(id);
+    if (!el || !el.value.trim()) {
+      errors.push(label);
+      if (el) {
+        el.classList.add('field-error');
+        const msg = document.createElement('div');
+        msg.className = 'field-error-msg';
+        msg.textContent = '⚠ Ce champ est obligatoire';
+        el.parentNode.appendChild(msg);
+        el.addEventListener('input', () => {
+          el.classList.remove('field-error');
+          if (msg.parentNode) msg.remove();
+          if (!document.querySelector('.field-error')) clearValidation();
+        }, { once: true });
+      }
+    }
+  });
+
+  if (errors.length > 0) {
+    const banner = document.getElementById('validation-banner');
+    if (banner) {
+      banner.textContent = '❌ Veuillez remplir les champs obligatoires avant de sauvegarder : ' + errors.join(', ');
+      banner.style.display = 'block';
+    }
+    goToStep(0);
+    window.scrollTo(0, 0);
+    showToast('❌ ' + errors.length + ' champ(s) obligatoire(s) manquant(s)');
+    return false;
+  }
+  return true;
+}
+
+// ─── SAVE / LOAD ─────────────────────────────────────────────────────────────
+
+async function saveData(silent = false) {
+  if (isSaving) return;
+
+  if (!silent && !validateForm()) {
+    isSaving = false;
+    return;
+  }
+
+  isSaving = true;
+
+  const ind = document.getElementById('save-indicator');
+  if (ind) { ind.className = 'save-indicator saving'; ind.textContent = '⏳ Sauvegarde...'; }
+
+  const data = collectData();
+  let ref = data.fields.ref_rapport || '';
+  if (!ref) {
+    ref = 'AL-RM-' + new Date().getFullYear() + '-' + Date.now().toString().slice(-4);
+    document.getElementById('ref_rapport').value = ref;
+    data.fields.ref_rapport = ref;
+  }
+  const record = {
+    ref_rapport : ref,
+    titre       : data.fields.mission_title || 'Sans titre',
+    client      : data.fields.client || '',
+    data        : data,
+    updated_at  : new Date().toISOString()
+  };
+
+  const { error } = await _supabase.from('rapports').upsert(record, { onConflict: 'ref_rapport' });
+
+  if (error) {
+    if (ind) { ind.className = 'save-indicator error'; ind.textContent = '⚠ Échec sauvegarde'; }
+    if (!silent) showToast('❌ Erreur : ' + error.message);
+    console.error(error);
+  } else {
+    markClean();
+    if (!silent) showToast('✅ Rapport sauvegardé sur Supabase');
+  }
+
+  isSaving = false;
+}
+
+async function loadData() {
+  document.getElementById('modal-list').innerHTML =
+    '<p style="text-align:center;color:#888;padding:30px">⏳ Chargement...</p>';
+  document.getElementById('load-modal').style.display = 'flex';
+
+  const { data: rapports, error } = await _supabase
+    .from('rapports')
+    .select('id, ref_rapport, titre, client, updated_at')
+    .order('updated_at', { ascending: false });
+
+  const list = document.getElementById('modal-list');
+  if (error) {
+    list.innerHTML = `<p style="color:red;padding:20px">Erreur : ${error.message}</p>`;
+    return;
+  }
+  if (!rapports || rapports.length === 0) {
+    list.innerHTML = '<p style="color:#888;text-align:center;padding:30px">Aucun rapport sauvegardé.</p>';
+    return;
+  }
+  list.innerHTML = rapports.map(r => {
+    const d = r.updated_at ? new Date(r.updated_at).toLocaleDateString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    return `
+      <div class="modal-item">
+        <button class="modal-item-del" onclick="event.stopPropagation();deleteRapport('${r.ref_rapport}')">🗑</button>
+        <div class="modal-item-ref">${r.ref_rapport}</div>
+        <div class="modal-item-title" onclick="loadRapport('${r.ref_rapport}')">${r.titre || 'Sans titre'}</div>
+        <div class="modal-item-meta">${r.client || ''} — Modifié le ${d}</div>
+      </div>`;
+  }).join('');
+}
+
+async function loadRapport(ref) {
+  showToast('⏳ Chargement...');
+  const { data: row, error } = await _supabase
+    .from('rapports')
+    .select('data')
+    .eq('ref_rapport', ref)
+    .single();
+  if (error || !row) { showToast('❌ Erreur chargement'); return; }
+  closeModal();
+  restoreData(row.data);
+  goToStep(0);
+  markClean('✓ Chargé — ' + ref);
+  showToast('📂 Rapport chargé : ' + ref);
+}
+
+async function deleteRapport(ref) {
+  if (!confirm('Supprimer le rapport ' + ref + ' ?')) return;
+  const { error } = await _supabase.from('rapports').delete().eq('ref_rapport', ref);
+  if (error) { showToast('❌ Erreur suppression'); return; }
+  showToast('🗑 Rapport supprimé');
+  loadData();
+}
+
+function closeModal() {
+  document.getElementById('load-modal').style.display = 'none';
+}
+
+function newRapport() {
+  if (!confirm('Créer un nouveau rapport ? Les données non sauvegardées seront perdues.')) return;
+  document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => { el.value = ''; });
+  TABLE_NAMES.forEach(name => {
+    const t = tables[name];
+    document.getElementById(t.bodyId).innerHTML = '';
+    t.counter = 0;
+  });
+  addRow('equipe'); addRow('equipe');
+  addRow('objectifs'); addRow('objectifs'); addRow('objectifs');
+  addRow('activites'); addRow('activites'); addRow('activites');
+  addRow('resultats'); addRow('resultats'); addRow('resultats');
+  addRow('difficultes'); addRow('difficultes');
+  addRow('recommandations'); addRow('recommandations');
+  addRow('rh'); addRow('rh');
+  addRow('frais'); addRow('frais'); addRow('frais');
+  addRow('pj'); addRow('pj');
+  goToStep(0);
+  markClean('✓ Nouveau rapport');
+  showToast('📄 Nouveau rapport initialisé');
 }
 
 function printReport() {
@@ -1282,7 +1810,6 @@ function showToast(msg) {
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 window.addEventListener('load', () => {
-  // Add initial rows
   addRow('equipe'); addRow('equipe');
   addRow('objectifs'); addRow('objectifs'); addRow('objectifs');
   addRow('activites'); addRow('activites'); addRow('activites');
@@ -1293,15 +1820,9 @@ window.addEventListener('load', () => {
   addRow('frais'); addRow('frais'); addRow('frais');
   addRow('pj'); addRow('pj');
 
-  // Try to reload saved data
-  const raw = localStorage.getItem('afrik_rapport');
-  if (raw) {
-    const data = JSON.parse(raw);
-    Object.entries(data).forEach(([id, val]) => {
-      const el = document.getElementById(id);
-      if (el) el.value = val;
-    });
-  }
+  // Dirty tracking — délégation sur tout le document
+  document.addEventListener('input',  markDirty);
+  document.addEventListener('change', markDirty);
 });
 </script>
 </body>
